@@ -2,3 +2,6 @@
 /.idea/
 *.iml
 .DS_Store
+
+# Временные файлы Microsoft Word
+~$*.docx
