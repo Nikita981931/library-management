@@ -9,4 +9,7 @@ interface BookService {
     fun deleteById(id: Long)
     fun findByTitleContaining(title: String): List<Book>
     fun findByAuthorId(authorId: Long): List<Book>
+    fun findAvailableBooks(): List<Book>
+    fun findByIsbn(isbn: String): Book?
+    fun findOverdueBooks(): List<Book>
 }
