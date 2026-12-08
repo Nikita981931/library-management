@@ -3,6 +3,7 @@ package ru.etu.library.config
 import jakarta.persistence.EntityManager
 import org.slf4j.LoggerFactory
 import org.springframework.boot.CommandLineRunner
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.core.annotation.Order
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Component
@@ -11,6 +12,7 @@ import ru.etu.library.repository.UserRepository
 
 @Component
 @Order(0)
+@ConditionalOnProperty(name = ["app.password-migration.enabled"], havingValue = "true", matchIfMissing = true)
 class PasswordMigration(
     private val userRepository: UserRepository,
     private val encoder: PasswordEncoder,
