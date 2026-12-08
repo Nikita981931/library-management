@@ -1,6 +1,7 @@
 package ru.etu.library.service.api
 
 import org.springframework.stereotype.Service
+import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.transaction.annotation.Transactional
 import ru.etu.library.dto.CreateUserDTO
 import ru.etu.library.dto.UpdateUserDTO
@@ -15,6 +16,7 @@ import ru.etu.library.service.UserService
 class UserApiService(
     private val userService: UserService,
     private val loanRepository: LoanRepository,
+    private val passwordEncoder: PasswordEncoder,
 ) {
     fun findAll(): List<UserDTO> = userService.findAll().map { it.toDTO() }
 
@@ -27,7 +29,7 @@ class UserApiService(
     @Transactional
     fun create(dto: CreateUserDTO): UserDTO = userService.save(
         User(
-            requireNotNull(dto.email), requireNotNull(dto.password),
+            requireNotNull(dto.email), passwordEncoder.encode(requireNotNull(dto.password)),
             requireNotNull(dto.firstName), requireNotNull(dto.lastName),
         ),
     ).toDTO()
@@ -40,7 +42,7 @@ class UserApiService(
         user.lastName = requireNotNull(dto.lastName)
         dto.password?.let {
             if (it.isBlank()) throw IllegalArgumentException("Новый пароль не должен быть пустым")
-            user.password = it
+            user.password = passwordEncoder.encode(it)
         }
         return userService.save(user).toDTO()
     }

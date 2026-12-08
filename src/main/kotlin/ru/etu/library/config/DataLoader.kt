@@ -5,6 +5,8 @@ import org.slf4j.LoggerFactory
 import org.springframework.boot.CommandLineRunner
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.stereotype.Component
+import org.springframework.core.annotation.Order
+import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.transaction.annotation.Transactional
 import ru.etu.library.entity.Author
 import ru.etu.library.entity.Book
@@ -17,6 +19,7 @@ import ru.etu.library.repository.UserRepository
 import java.time.LocalDate
 
 @Component
+@Order(1)
 @ConditionalOnProperty(name = ["app.demo-data.enabled"], havingValue = "true", matchIfMissing = true)
 class DataLoader(
     private val authorRepository: AuthorRepository,
@@ -24,6 +27,7 @@ class DataLoader(
     private val bookRepository: BookRepository,
     private val userRepository: UserRepository,
     private val entityManager: EntityManager,
+    private val passwordEncoder: PasswordEncoder,
 ) : CommandLineRunner {
     private val logger = LoggerFactory.getLogger(DataLoader::class.java)
 
@@ -58,11 +62,18 @@ class DataLoader(
             Book("Евгений Онегин", "978-5-17-123457-4", pushkin, fiction, LocalDate.of(1833, 1, 1), 3),
         )
 
-        userRepository.findByEmail("admin@library.com") ?: userRepository.save(
-            User("admin@library.com", "admin123", "Администратор", "Системы"),
+        val admin = userRepository.findByEmail("admin@library.com") ?: userRepository.save(
+            User("admin@library.com", passwordEncoder.encode("password123"), "Администратор", "Системы"),
+        )
+        // Только прежний учебный пароль заменяется значением из четвёртой методички.
+        if (passwordEncoder.matches("admin123", admin.password)) {
+            admin.password = passwordEncoder.encode("password123")
+        }
+        userRepository.findByEmail("user@library.com") ?: userRepository.save(
+            User("user@library.com", passwordEncoder.encode("password123"), "Пользователь", "Иванов"),
         )
         userRepository.findByEmail("librarian@library.com") ?: userRepository.save(
-            User("librarian@library.com", "librarian123", "Библиотекарь", "Главный"),
+            User("librarian@library.com", passwordEncoder.encode("librarian123"), "Библиотекарь", "Главный"),
         )
 
         logger.info("Тестовые данные загружены успешно!")
